@@ -1,0 +1,926 @@
+﻿@page "/cardapio"
+@using MySql.Data.MySqlClient
+@using System.Globalization
+
+<div class="barra-topo">
+    <img src="/Image/bordar.png" class="img-menu"
+         alt="Logo Napoleão Bordaparte" />
+
+    <div class="menu-central">
+        <a class="item-menu" href="/">Home</a>
+        <a class="item-menu" href="/cardapio">Cardápio</a>
+        <a class="item-menu" href="/sobre">Sobre nós</a>
+    </div>
+
+    <a class="item-menu login" href="/login">Login ou Cadastro</a>
+</div>
+
+<main class="conteudo-principal">
+    <h1 class="titulo-cardapio">Nosso Cardápio</h1>
+
+    @if (!string.IsNullOrWhiteSpace(Erro))
+    {
+        <div class="mensagem erro">@Erro</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Sucesso))
+    {
+        <div class="mensagem sucesso">@Sucesso</div>
+    }
+
+    @if (Carregando)
+    {
+        <p class="aviso">Carregando nosso cardápio...</p>
+    }
+    else
+    {
+        <section class="promocao-container">
+            @foreach (var pizza in Pizzas)
+            {
+                <article class="card-pizza" @key="pizza.Id">
+                    <img class="imagempromocao"
+                         src="@pizza.Imagem"
+                         alt="@pizza.Nome" />
+
+                    <h2>@pizza.Nome</h2>
+                    <p class="descricao-pizza">
+                        @pizza.Descricao
+                    </p>
+
+                    <h3 class="preco-pizza">
+                        @Dinheiro(pizza.Preco)
+                    </h3>
+
+                    <button class="botao-detalhes"
+                            @onclick="() => AlternarDetalhes(pizza.Id)">
+                        Ver detalhes
+                    </button>
+
+                    @if (DetalhesAbertos.Contains(pizza.Id))
+                    {
+                        <p class="detalhes-pizza">
+                            Pizza preparada com muito sabor
+                            e carinho pela Bordaparte!
+                        </p>
+                    }
+
+                    <button class="botao-adicionar"
+                            @onclick="() => Adicionar(pizza)">
+                        + Adicionar ao carrinho
+                    </button>
+                </article>
+            }
+        </section>
+    }
+
+    <section class="area-carrinho" id="carrinho">
+        <h2>🛒 Seu carrinho</h2>
+
+        @if (Carrinho.Count == 0)
+        {
+            <p>Seu carrinho está vazio. Escolha uma pizza!</p>
+        }
+        else
+        {
+            @foreach (var item in Carrinho)
+            {
+                <div class="linha-carrinho" @key="item.Pizza.Id">
+                    <div class="dados-item">
+                        <strong>@item.Pizza.Nome</strong>
+                        <span>@Dinheiro(item.Pizza.Preco) cada</span>
+                        <strong>
+                            Subtotal: @Dinheiro(item.Pizza.Preco * item.Quantidade)
+                        </strong>
+                    </div>
+
+                    <div class="quantidade">
+                        <button type="button"
+                                @onclick="() => AlterarQuantidade(item, -1)">
+                            −
+                        </button>
+
+                        <span>@item.Quantidade</span>
+
+                        <button type="button"
+                                @onclick="() => AlterarQuantidade(item, 1)">
+                            +
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <h3 class="total">
+                Total: @Dinheiro(Total)
+            </h3>
+
+            <button class="botao-remover"
+                    @onclick="LimparCarrinho">
+                Limpar carrinho
+            </button>
+
+            <div class="finalizacao">
+                <h2>Finalizar pedido</h2>
+
+                <label for="idCliente">ID do cliente cadastrado</label>
+                <input id="idCliente" type="number" min="1"
+                       @bind="IdClienteTexto"
+                       placeholder="Digite seu ID de cliente" />
+
+                <label for="pagamento">Forma de pagamento</label>
+                <select id="pagamento" @bind="FormaPagamento">
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Pix simulado">Pix simulado</option>
+                    <option value="Cartão simulado">Cartão simulado</option>
+                </select>
+
+                @if (FormaPagamento == "Dinheiro")
+                {
+                    <p class="aviso">
+                        Pagamento em dinheiro na entrega.
+                    </p>
+                }
+                else if (FormaPagamento == "Pix simulado")
+                {
+                    <p class="aviso">
+                        O Pix será apenas simulado. Nenhuma transferência será realizada.
+                    </p>
+                }
+                else
+                {
+                    <p class="aviso">
+                        A aprovação do cartão será apenas simulada.
+                        Não informe dados bancários reais.
+                    </p>
+                }
+
+                <button class="botao-finalizar"
+                        disabled="@Processando"
+                        @onclick="FinalizarPedido">
+                    @(Processando ? "Processando..." : "Confirmar pedido")
+                </button>
+            </div>
+        }
+    </section>
+</main>
+
+<footer class="partebaixo">
+    <div class="pbc">
+        <div class="cpb">
+            <h3>🍕 NAPOLEÃO BORDAPARTE</h3>
+            <p>Uma experiência deliciosa em cada pedaço!</p>
+        </div>
+
+        <div class="cpb">
+            <h3>OBRIGADO POR ESCOLHER A GENTE!</h3>
+            <p>Faça seu pedido e aproveite!</p>
+            <p>Obrigado pela preferência ❤️</p>
+        </div>
+
+        <div class="cpb">
+            <h3>Contato</h3>
+            <p>Bordaparte@gmail.com</p>
+            <p>+55 11 98647-1241</p>
+        </div>
+    </div>
+
+    <div class="pbf">
+        © 2026 Napoleão Bordaparte. Todos os direitos reservados.
+    </div>
+</footer>
+
+@code {
+    // Para o emulador Android, 10.0.2.2 aponta para o computador host.
+    // Use a mesma senha configurada no seu MySQL.
+    private const string Conexao =
+        "Server=localhost;Port=3306;Database=pizzaria_borda_a_parte;User ID=root;Password=root;";
+
+    private static readonly CultureInfo CulturaBR =
+        CultureInfo.GetCultureInfo("pt-BR");
+
+    private List<PizzaCardapio> Pizzas = new();
+    private List<ItemCarrinho> Carrinho = new();
+    private HashSet<int> DetalhesAbertos = new();
+
+    private string IdClienteTexto = "";
+    private string FormaPagamento = "Dinheiro";
+    private string Erro = "";
+    private string Sucesso = "";
+    private bool Carregando = true;
+    private bool Processando = false;
+
+    private decimal Total =>
+        Carrinho.Sum(item => item.Pizza.Preco * item.Quantidade);
+
+    private static string Dinheiro(decimal valor) =>
+        valor.ToString("C", CulturaBR);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarPizzas();
+    }
+
+    private async Task CarregarPizzas()
+    {
+        Carregando = true;
+        Erro = "";
+
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            await conn.OpenAsync();
+
+            const string sql = @"
+                SELECT id_pizza, nome, descricao, preco
+                FROM pizza
+                WHERE disponivel = 1
+                ORDER BY id_pizza;";
+
+            using var cmd = new MySqlCommand(sql, conn);
+            using var reader = await cmd.ExecuteReaderAsync();
+
+            var lista = new List<PizzaCardapio>();
+
+            while (await reader.ReadAsync())
+            {
+                var pizza = new PizzaCardapio
+                {
+                    Id = Convert.ToInt32(reader["id_pizza"]),
+                    Nome = Convert.ToString(reader["nome"]),
+                    Descricao = reader.IsDBNull(
+                        reader.GetOrdinal("descricao"))
+                        ? "Uma deliciosa pizza da Bordaparte."
+                        : Convert.ToString(reader["descricao"]),
+                    Preco = Convert.ToDecimal(reader["preco"])
+                };
+
+                pizza.Imagem = ObterImagem(pizza.Nome);
+                lista.Add(pizza);
+            }
+
+            Pizzas = lista;
+
+            if (Pizzas.Count == 0)
+                Erro = "Nenhuma pizza disponível foi encontrada no banco.";
+        }
+        catch (Exception ex)
+        {
+            Erro = "Não foi possível carregar as pizzas. " + ex.Message;
+        }
+        finally
+        {
+            Carregando = false;
+        }
+    }
+
+    private static string ObterImagem(string nome)
+    {
+        var n = nome.ToLowerInvariant();
+
+        if (n.Contains("calabresa")) return "/Image/cala.png";
+        if (n.Contains("mussarela") || n.Contains("muçarela"))
+            return "/Image/mussa.png";
+        if (n.Contains("portuguesa")) return "/Image/portu.png";
+        if (n.Contains("frango")) return "/Image/frango.png";
+        if (n.Contains("quatro queijos") || n.Contains("4 queijos"))
+            return "/Image/4q.png";
+        if (n.Contains("bacon supremo")) return "/Image/bacon.png";
+        if (n.Contains("pepperoni")) return "/Image/roni.png";
+        if (n.Contains("napoleão") || n.Contains("napoleao"))
+            return "/Image/napoexp.png";
+        if (n.Contains("margherita") || n.Contains("margarita"))
+            return "/Image/marga.png";
+        if (n.Contains("milho")) return "/Image/milobacon.png";
+        if (n.Contains("palmito")) return "/Image/palcremoso.png";
+        if (n.Contains("carne-seca") || n.Contains("carne seca"))
+            return "/Image/carnecato.png";
+        if (n.Contains("chocolate branco"))
+            return "/Image/chocopBranco.png";
+        if (n.Contains("chocolate ao leite"))
+            return "/Image/chocop.png";
+        if (n.Contains("banana")) return "/Image/bananacanela.png";
+
+        return "/Image/peakzza.jpeg";
+    }
+
+    private void AlternarDetalhes(int id)
+    {
+        if (!DetalhesAbertos.Add(id))
+            DetalhesAbertos.Remove(id);
+    }
+
+    private void Adicionar(PizzaCardapio pizza)
+    {
+        Erro = "";
+        Sucesso = "";
+
+        var existente = Carrinho.FirstOrDefault(
+            item => item.Pizza.Id == pizza.Id);
+
+        if (existente is null)
+        {
+            Carrinho.Add(new ItemCarrinho
+            {
+                Pizza = pizza,
+                Quantidade = 1
+            });
+        }
+        else
+        {
+            existente.Quantidade++;
+        }
+
+        Sucesso = pizza.Nome + " adicionada ao carrinho!";
+    }
+
+    private void AlterarQuantidade(ItemCarrinho item, int variacao)
+    {
+        item.Quantidade += variacao;
+
+        if (item.Quantidade <= 0)
+            Carrinho.Remove(item);
+    }
+
+    private void LimparCarrinho()
+    {
+        Carrinho.Clear();
+        Erro = "";
+        Sucesso = "";
+    }
+
+    private async Task FinalizarPedido()
+    {
+        if (Processando)
+            return;
+
+        Erro = "";
+        Sucesso = "";
+
+        if (Carrinho.Count == 0)
+        {
+            Erro = "Adicione pelo menos uma pizza ao carrinho.";
+            return;
+        }
+
+        if (!int.TryParse(IdClienteTexto, out int idCliente)
+            || idCliente <= 0)
+        {
+            Erro = "Informe um ID de cliente válido.";
+            return;
+        }
+
+        if (Total <= 0)
+        {
+            Erro = "O total do pedido precisa ser maior que zero.";
+            return;
+        }
+
+        Processando = true;
+
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            await conn.OpenAsync();
+
+            using var trans = await conn.BeginTransactionAsync();
+
+            try
+            {
+                // Confirma que o cliente existe.
+                using (var clienteCmd = new MySqlCommand(
+                    "SELECT COUNT(*) FROM cliente WHERE id_cliente = @id",
+                    conn, (MySqlTransaction)trans))
+                {
+                    clienteCmd.Parameters.AddWithValue("@id", idCliente);
+
+                    var existe = Convert.ToInt32(
+                        await clienteCmd.ExecuteScalarAsync());
+
+                    if (existe == 0)
+                        throw new InvalidOperationException(
+                            "Esse ID não existe na tabela cliente.");
+                }
+
+                // Reconsulta os preços no banco para não confiar
+                // apenas nos valores que estão na tela.
+                decimal totalBanco = 0;
+
+                foreach (var item in Carrinho)
+                {
+                    using var precoCmd = new MySqlCommand(
+                        @"SELECT preco FROM pizza
+                          WHERE id_pizza = @id AND disponivel = 1",
+                        conn, (MySqlTransaction)trans);
+
+                    precoCmd.Parameters.AddWithValue(
+                        "@id", item.Pizza.Id);
+
+                    var resultado = await precoCmd.ExecuteScalarAsync();
+
+                    if (resultado is null || resultado == DBNull.Value)
+                        throw new InvalidOperationException(
+                            "A pizza " + item.Pizza.Nome +
+                            " não está mais disponível.");
+
+                    var precoAtual = Convert.ToDecimal(resultado);
+                    item.Pizza.Preco = precoAtual;
+                    totalBanco += precoAtual * item.Quantidade;
+                }
+
+                // Cria o pedido na tabela existente.
+                const string sqlPedido = @"
+                    INSERT INTO pedido
+                    (id_cliente, data_pedido, status,
+                     forma_pagamento, valor_total)
+                    VALUES
+                    (@cliente, NOW(), @status, @pagamento, @total);";
+
+                long idPedido;
+
+                using (var pedidoCmd = new MySqlCommand(
+                    sqlPedido, conn, (MySqlTransaction)trans))
+                {
+                    pedidoCmd.Parameters.AddWithValue("@cliente", idCliente);
+
+                    pedidoCmd.Parameters.AddWithValue(
+                        "@status",
+                        FormaPagamento == "Dinheiro"
+                            ? "Pendente"
+                            : "Pago (simulado)");
+
+                    pedidoCmd.Parameters.AddWithValue(
+                        "@pagamento", FormaPagamento);
+
+                    pedidoCmd.Parameters.AddWithValue(
+                        "@total", totalBanco);
+
+                    await pedidoCmd.ExecuteNonQueryAsync();
+                    idPedido = pedidoCmd.LastInsertedId;
+                }
+
+                // Registra cada pizza em item_pedido.
+                const string sqlItem = @"
+                    INSERT INTO item_pedido
+                    (id_pedido, id_pizza, id_bebida,
+                     quantidade, preco_unitario)
+                    VALUES
+                    (@pedido, @pizza, NULL, @quantidade, @preco);";
+
+                foreach (var item in Carrinho)
+                {
+                    using var itemCmd = new MySqlCommand(
+                        sqlItem, conn, (MySqlTransaction)trans);
+
+                    itemCmd.Parameters.AddWithValue("@pedido", idPedido);
+                    itemCmd.Parameters.AddWithValue(
+                        "@pizza", item.Pizza.Id);
+                    itemCmd.Parameters.AddWithValue(
+                        "@quantidade", item.Quantidade);
+                    itemCmd.Parameters.AddWithValue(
+                        "@preco", item.Pizza.Preco);
+
+                    await itemCmd.ExecuteNonQueryAsync();
+                }
+
+                await trans.CommitAsync();
+
+                Sucesso = $"Pedido #{idPedido} registrado! " +
+                    $"Total: {Dinheiro(totalBanco)}. " +
+                    (FormaPagamento == "Dinheiro"
+                        ? "Pagamento em dinheiro pendente na entrega."
+                        : "Pagamento marcado como simulado.");
+
+                Carrinho.Clear();
+                IdClienteTexto = "";
+            }
+            catch
+            {
+                await trans.RollbackAsync();
+                throw;
+            }
+        }
+        catch (Exception ex)
+        {
+            Erro = "Não foi possível finalizar o pedido: " + ex.Message;
+        }
+        finally
+        {
+            Processando = false;
+        }
+    }
+
+    private sealed class PizzaCardapio
+    {
+        public int Id { get; set; }
+        public string Nome { get; set; } = "";
+        public string Descricao { get; set; } = "";
+        public decimal Preco { get; set; }
+        public string Imagem { get; set; } = "";
+    }
+
+    private sealed class ItemCarrinho
+    {
+        public PizzaCardapio Pizza { get; set; } = new();
+        public int Quantidade { get; set; }
+    }
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background-color: #170b07;
+        background-image: url('/Image/frangocap.png');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .barra-topo {
+        width: 100%;
+        min-height: 110px;
+        background: radial-gradient(circle at center, #4a2418 0%, #2b160f 45%, #170b07 100%);
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        padding: 0 35px;
+        box-sizing: border-box;
+    }
+
+    .img-menu {
+        width: 100px;
+        height: 90px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .menu-central {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 45px;
+        margin: auto;
+    }
+
+    .item-menu {
+        color: #d4af37;
+        font-size: 20px;
+        font-weight: bold;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .item-menu:hover {
+            color: white;
+        }
+
+    .login {
+        margin-left: auto;
+    }
+
+    .conteudo-principal {
+        min-height: 500px;
+        padding-top: 135px;
+        box-sizing: border-box;
+    }
+
+    .titulo-cardapio {
+        color: #d4af37;
+        font-size: 36px;
+        text-align: center;
+        text-shadow: 2px 2px 4px #000;
+        margin: 20px 0;
+    }
+
+    .promocao-container {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+        width: 100%;
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 25px 20px 45px;
+        box-sizing: border-box;
+    }
+
+    .card-pizza {
+        min-width: 0;
+        padding: 20px 15px;
+        text-align: center;
+        background: #f5f5f5;
+        border: 1px solid #d4af37;
+        border-radius: 18px;
+        color: #2b160f;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+        box-shadow: 0 4px 12px #0004;
+    }
+
+    .imagempromocao {
+        display: block;
+        width: 150px;
+        max-width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+    }
+
+    .card-pizza h2 {
+        color: #b00000;
+        font-size: 22px;
+        margin: 12px 0;
+    }
+
+    .descricao-pizza {
+        color: #382c26;
+        font-size: 14px;
+        line-height: 1.6;
+        min-height: 65px;
+    }
+
+    .preco-pizza {
+        color: #2b160f;
+        font-size: 21px;
+        margin: 15px 0;
+    }
+
+    .botao-detalhes, .botao-adicionar,
+    .botao-remover, .botao-finalizar {
+        padding: 11px 16px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        margin: 5px 0;
+    }
+
+    .botao-detalhes {
+        background: #2b160f;
+        color: #d4af37;
+        border: 1px solid #d4af37;
+    }
+
+    .botao-adicionar, .botao-finalizar {
+        background: #d4af37;
+        color: #170b07;
+        border: 1px solid #2b160f;
+        width: 100%;
+    }
+
+    .botao-remover {
+        background: #7d1d16;
+        color: white;
+        border: 0;
+    }
+
+    .botao-finalizar:disabled {
+        opacity: .6;
+        cursor: wait;
+    }
+
+    .detalhes-pizza {
+        color: #382c26;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .area-carrinho {
+        max-width: 850px;
+        margin: 10px auto 40px;
+        padding: 25px;
+        box-sizing: border-box;
+        background: #f5f0e8;
+        border: 2px solid #d4af37;
+        border-radius: 18px;
+        color: #2b160f;
+        font-family: Arial, sans-serif;
+    }
+
+        .area-carrinho h2 {
+            color: #7d1d16;
+        }
+
+    .linha-carrinho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #d6c6b5;
+    }
+
+    .dados-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .quantidade {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .quantidade button {
+            width: 35px;
+            height: 35px;
+            border: 1px solid #d4af37;
+            border-radius: 50%;
+            background: #2b160f;
+            color: #d4af37;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+    .total {
+        text-align: right;
+    }
+
+    .finalizacao {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+        .finalizacao input, .finalizacao select {
+            padding: 12px;
+            border: 1px solid #bca58d;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+
+    .aviso {
+        color: #5a3828;
+    }
+
+    .mensagem {
+        max-width: 850px;
+        margin: 15px auto;
+        padding: 14px;
+        border-radius: 8px;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+
+    .erro {
+        background: #ffe3e0;
+        color: #8b160c;
+    }
+
+    .sucesso {
+        background: #e0f5df;
+        color: #185b20;
+    }
+
+    .partebaixo {
+        background: linear-gradient(#170b07eb, #170b07f7);
+        color: #d4af37;
+        padding: 40px 20px 20px;
+        margin-top: 20px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    .pbc {
+        max-width: 1100px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    .cpb {
+        flex: 1;
+        min-width: 200px;
+    }
+
+        .cpb h3 {
+            color: #d4af37;
+            font-size: 18px;
+        }
+
+        .cpb p {
+            color: #e8d9c5;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+    .pbf {
+        border-top: 1px solid #5a3828;
+        margin-top: 30px;
+        padding-top: 20px;
+        text-align: center;
+        color: #d4af37;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 950px) {
+        .promocao-container {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .menu-central {
+            gap: 20px;
+        }
+
+        .item-menu {
+            font-size: 16px;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .barra-topo {
+            min-height: 100px;
+            padding: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .img-menu {
+            width: 65px;
+            height: 60px;
+        }
+
+        .menu-central {
+            gap: 15px;
+            margin: 0;
+        }
+
+        .item-menu {
+            font-size: 13px;
+        }
+
+        .login {
+            margin-left: 0;
+        }
+
+        .conteudo-principal {
+            padding-top: 155px;
+        }
+
+        .titulo-cardapio {
+            font-size: 28px;
+        }
+
+        .promocao-container {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            padding: 15px 12px 30px;
+        }
+
+        .card-pizza {
+            padding: 12px 8px;
+            border-radius: 12px;
+        }
+
+            .card-pizza h2 {
+                font-size: 17px;
+            }
+
+        .descricao-pizza {
+            font-size: 12px;
+            min-height: 75px;
+        }
+
+        .preco-pizza {
+            font-size: 17px;
+        }
+
+        .botao-detalhes, .botao-adicionar {
+            padding: 9px 8px;
+            font-size: 12px;
+        }
+
+        .area-carrinho {
+            margin: 10px 12px 30px;
+            padding: 15px;
+        }
+
+        .linha-carrinho {
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .pbc {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cpb {
+            min-width: 0;
+            width: 100%;
+        }
+    }
+
+    heuvheqlifw
+</style>
+//sim//

@@ -1,0 +1,311 @@
+﻿@inject NavigationManager navigation
+@using MySql.Data.MySqlClient
+@page "/login"
+
+<style>
+
+    /* ================================
+           FUNDO DA PÁGINA
+           ================================ */
+
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: radial-gradient( circle at center, #4a2418 0%, #2b160f 45%, #170b07 100% );
+        color: #f5d76e;
+        font-family: Georgia, "Times New Roman", serif;
+    }
+
+
+    /* ================================
+           LOGO
+           ================================ */
+
+    .logo-login {
+        display: block;
+        width: 400px;
+        max-width: 80%;
+        margin: 40px auto 20px;
+        filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6)) drop-shadow(0 0 15px rgba(139, 0, 0, 0.5));
+    }
+
+
+    /* ================================
+           TÍTULO
+           ================================ */
+
+    .titulo-login {
+        text-align: center;
+        color: #d4af37;
+        font-size: 38px;
+        font-weight: bold;
+        margin-bottom: 35px;
+        text-shadow: 2px 2px 3px #000, 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    .cadastrar {
+        text-align: center;
+        color: #d4af37;
+        font-size: 19px;
+        font-weight: bold;
+        margin-bottom: 18px;
+        text-shadow: 2px 2px 3px #000, 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    /* ================================
+           LABELS
+           ================================ */
+
+    .campo-login {
+        width: 25%;
+        margin: 0 auto 20px;
+    }
+
+        .campo-login label {
+            display: block;
+            margin-bottom: 7px;
+            color: #d4af37;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+
+        /* ================================
+           INPUTS
+           ================================ */
+
+        .campo-login input {
+            width: 100%;
+            padding: 13px 15px;
+            box-sizing: border-box;
+            background-color: #21100b;
+            color: #f5d76e;
+            border: 2px solid #6d3423;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+            .campo-login input::placeholder {
+                color: #9c7666;
+            }
+
+            .campo-login input:focus {
+                background-color: #2b160f;
+                border-color: #d4af37;
+                box-shadow: 0 0 8px rgba(212, 175, 55, 0.5), 0 0 15px rgba(139, 0, 0, 0.4);
+            }
+
+
+    /* ================================
+           BOTÃO
+           ================================ */
+
+    .botao-login {
+        display: block;
+        width: 25%;
+        margin: 10px auto;
+        padding: 13px;
+        border: 2px solid #d4af37;
+        border-radius: 8px;
+        background: linear-gradient( 135deg, #8b0000, #5e0000 );
+        color: #ffd84d;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+
+        .botao-login:hover {
+            background: linear-gradient( 135deg, #a50000, #720000 );
+            color: #fff1a8;
+            border-color: #ffe477;
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.6), 0 6px 15px rgba(0, 0, 0, 0.6);
+        }
+
+
+        .botao-login:active {
+            transform: translateY(1px);
+        }
+
+
+    /* ================================
+           MENSAGEM
+           ================================ */
+
+    .mensagem-login {
+        width: 25%;
+        margin: 20px auto;
+        padding: 10px;
+        text-align: center;
+        color: #ff6b6b;
+        background-color: rgba(139, 0, 0, 0.25);
+        border: 1px solid #8b0000;
+        border-radius: 6px;
+        font-weight: bold;
+    }
+
+
+    /* ================================
+           CELULAR
+           ================================ */
+
+    @@media (max-width: 768px) {
+
+        .logo-login {
+            width: 300px;
+        }
+
+        .campo-login,
+        .botao-login,
+        .mensagem-login {
+            width: 70%;
+        }
+
+        .titulo-login {
+            font-size: 30px;
+        }
+    }
+
+
+    @@media (max-width: 480px) {
+
+        .logo-login {
+            width: 230px;
+        }
+
+        .campo-login,
+        .botao-login,
+        .mensagem-login {
+            width: 85%;
+        }
+
+        .titulo-login {
+            font-size: 25px;
+        }
+    }
+
+</style>
+
+
+<div>
+
+    <img src="Image/bordar.png" class="logo-login" />
+
+    <h1 class="titulo-login">
+        Login BordaParte
+    </h1>
+
+    <div class="campo-login">
+
+        <label>Nome</label>
+
+        <input type="text"
+               placeholder="Digite seu nome"
+               @bind="nome" />
+
+    </div>
+
+
+    <div class="campo-login">
+
+        <label>Senha</label>
+
+        <input type="password"
+               placeholder="Digite sua senha"
+               @bind="senha" />
+
+    </div>
+
+
+    <button class="botao-login"
+            @onclick="Login">
+
+        Entrar
+
+    </button>
+
+    <div class="titulo-login">
+        <a class="cadastrar" href="/cadastro">
+            cadastar
+        </a>
+    </div>
+
+    
+
+    <footer style="font-size: 12px; text-aling: center; color:#d4af37; text-shadow:
+        2px 2px 3px #000,
+        0 0 10px rgba(212, 175, 55, 0.5); ">
+        ©Napoleão Bordaparte-todos direitos reservados.
+    </footer>
+
+    @if (!string.IsNullOrEmpty(mensagem))
+    {
+        <div class="mensagem-login">
+            @mensagem
+        </div>
+    }
+
+</div>
+
+
+@code {
+
+    string nome;
+    string senha;
+    string mensagem;
+
+
+    void Entrar()
+    {
+        mensagem = "Botao funcionando";
+    }
+
+
+    void Login()
+    {
+        //logando no sistema
+        if (ValidarLogin(nome, senha))
+        {
+            //mensagem = "Logado com sucesso";
+            navigation.NavigateTo("/");
+        }
+
+        else
+        {
+            mensagem = "Senha ou usuario incorreto";
+        }
+    }
+    bool ValidarLogin(string nome, string senha)
+    {
+        string conexao = "server=localhost;database=pizzaria_borda_a_parte;user=root;password=root";
+
+        using MySqlConnection conn = new MySqlConnection(conexao);
+        conn.Open();
+
+        string sql = "SELECT COUNT(*) FROM cliente WHERE NOME = @nome AND senha = @senha";
+
+        using MySqlCommand cmd = new MySqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@nome", nome);
+        cmd.Parameters.AddWithValue("@senha", senha);
+
+        int quantidade = Convert.ToInt32(cmd.ExecuteScalar());
+
+        if (quantidade > 0)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+
+}

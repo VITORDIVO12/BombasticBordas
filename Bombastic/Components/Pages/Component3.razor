@@ -1,0 +1,433 @@
+﻿@using MySql.Data.MySqlClient
+@page "/sobre"
+
+<!-- ================================
+     NAVBAR
+================================= -->
+
+<div class="barra-topo">
+
+    <img src="/Image/bordar.png"
+         class="img-menu"
+         alt="Logo Napoleão Bordaparte" />
+
+    <div class="menu-central">
+
+        <a class="item-menu" href="/">
+            Home
+        </a>
+
+        <a class="item-menu" href="/cardapio">
+            Cardápio
+        </a>
+
+        <a class="item-menu" href="/sobrenos">
+            Sobre nós
+        </a>
+
+    </div>
+
+    <a class="item-menu login" href="/login">
+        Login ou Cadastro
+    </a>
+
+</div>
+
+
+ 
+<main class="partemeio">
+
+    <section class="sobre-container">
+
+        <h1 class="titulo-promocao">Sobre Nós</h1>
+
+        <h2>🍕 Nossa História</h2>
+
+        <img src="/Image/napo.png"
+             class="imagempromocao"
+             />
+
+        <p>
+            A Bordaparte nasceu do amor pela figura de Napoleão. Nosso fundador se chamava Louis Charlemagne, um francês que admirava Napoleão como se ele fosse seu próprio pai.
+
+            Certo dia, Louis foi à Itália passar as férias com sua família. Eles fizeram de tudo durante a viagem, mas, quando Louis provou uma pizza, ele se apaixonou.
+
+            Ele voltou para a França com apenas um objetivo: levar aquele sabor ao povo de Paris.
+
+            Seu primeiro cliente foi Napoleão, que adorou a pizza preparada por Louis e perguntou se o estabelecimento já tinha um nome.
+
+            Louis respondeu que já havia escolhido um: Napoleão Bordaparte. aura
+        </p>
+
+        <h2>Bordaparte hoje</h2>
+        <img src="/Image/louis.jpg"
+             class="imagempromocao" />
+        <p>
+            hoje, a bordaparte ainda vive nas mãos de nosso chefe Benneth Charlemagne
+            nosso chefe ama sua pizzaria, e faria de tudo para continuar o legado de seu tataravó.
+        </p>
+
+        <h2>Reflexão</h2>
+        <img src="/Image/não.jpg"
+             class="imagempromocao" />
+        <p>
+            Visamos sempre ao melhor para nossos clientes, mas será que eles também visam ao nosso bem?
+            Mesmo que sua guerra pessoal esteja sendo travada apenas diante dos seus olhos, pense em continuar.
+            Diferentemente de Napoleão, para você, há algo que podemos fazer:
+            uma pizza.
+        </p>
+
+        <h2>🍕 Napoleão Bordaparte</h2>
+        <img src="/Image/kirk.jpg"
+             class="imagempromocao" />
+        <p>
+            Quem teme ser vencido tem a certeza da derrota. 
+            Mas quem compra Bordaparte, já nasce com sabor de vitória!
+        </p>
+
+    </section>
+
+</main>
+
+
+
+<!-- ================================
+     RODAPÉ
+================================= -->
+
+<footer class="partebaixo">
+
+    <div class="pbc">
+
+        <div class="cpb">
+            <h3>🍕 NAPOLEÃO BORDAPARTE</h3>
+            <p>Uma experiência deliciosa em cada pedaço!</p>
+        </div>
+
+        <div class="cpb">
+            <h3>OBRIGADO POR ESCOLHER A GENTE!</h3>
+            <p>Faça seu pedido e aproveite!</p>
+            <p>Obrigado pela preferência ❤️</p>
+        </div>
+
+        <div class="cpb">
+            <h3>Contato</h3>
+
+            <div class="contato-item">
+                <img src="/Image/email.png" alt="E-mail" />
+                <p>Bordaparte@gmail.com</p>
+            </div>
+
+            <div class="contato-item">
+                <img src="/Image/zap.png" alt="WhatsApp" />
+                <p>+55 11 98647-1241</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="pbf">
+        © 2026 Napoleão Bordaparte. Todos os direitos reservados.
+    </div>
+
+</footer>
+
+
+<!-- ================================
+     CSS
+================================= -->
+
+<style>
+
+    /* CONFIGURAÇÃO GERAL */
+
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background-color: #170b07;
+        background-image: url('/Image/frangocap.png');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    /* NAVBAR */
+
+    .barra-topo {
+        width: 100%;
+        height: 110px;
+        background: radial-gradient( circle at center, #4a2418 0%, #2b160f 45%, #170b07 100% );
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        padding: 0 35px;
+        box-sizing: border-box;
+    }
+
+    /* LOGO */
+
+    .img-menu {
+        width: 100px;
+        height: 90px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    /* MENU CENTRAL */
+
+    .menu-central {
+        display: flex;
+        align-items: center;
+        gap: 45px;
+        margin: auto;
+    }
+
+    /* LINKS */
+
+    .item-menu {
+        color: #d4af37;
+        font-size: 20px;
+        font-weight: bold;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 0.3s ease;
+    }
+
+        .item-menu:hover {
+            color: #ffffff;
+        }
+
+    /* LOGIN */
+
+    .login {
+        margin-left: auto;
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+
+    .conteudo-principal {
+        min-height: 400px;
+        padding-top: 130px;
+        box-sizing: border-box;
+    }
+
+    /* ÁREA DA PROMOÇÃO */
+
+    .promocao-container {
+        width: 100%;
+        padding: 25px 20px 45px;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    /* TÍTULO DA PROMOÇÃO */
+
+    .titulo-promocao {
+        color: #d4af37;
+        font-size: 36px;
+        font-weight: bold;
+        margin: 10px 0;
+        text-shadow: 2px 2px 4px #000000;
+    }
+
+    .subtitulo-promocao {
+        color: #ffffff;
+        font-size: 18px;
+        margin: 10px 0 25px;
+        text-shadow: 2px 2px 4px #000000;
+    }
+
+    /* IMAGEM DA PROMOÇÃO */
+
+    .imagempromocao {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+        margin: 20px auto;
+        border-radius: 12px;
+        border: 2px solid #d4af37;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    /* TEXTO DA PROMOÇÃO */
+
+    .bodytexto {
+        text-align: center;
+        color: #d4af37;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 18px;
+        text-shadow: 2px 2px 3px #000000, 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+        .bodytexto h3 {
+            margin-bottom: 10px;
+        }
+
+        .bodytexto p {
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+    /* RODAPÉ */
+
+    .partebaixo {
+        background: linear-gradient( rgba(23, 11, 7, 0.88), rgba(23, 11, 7, 0.94) );
+        color: #d4af37;
+        padding: 40px 20px 20px;
+        margin-top: 20px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* COLUNAS */
+
+    .pbc {
+        max-width: 1100px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    .cpb {
+        flex: 1;
+        min-width: 200px;
+    }
+
+        .cpb h3 {
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .cpb p,
+        .cpb a {
+            color: #e8d9c5;
+            font-size: 15px;
+            line-height: 1.8;
+            text-decoration: none;
+        }
+
+            .cpb a:hover {
+                color: #ffffff;
+            }
+
+    /* CONTATOS */
+
+    .contato-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+        .contato-item img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .contato-item p {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+    /* DIREITOS AUTORAIS */
+
+    .pbf {
+        border-top: 1px solid #5a3828;
+        margin-top: 30px;
+        padding-top: 20px;
+        text-align: center;
+        color: #d4af37;
+        font-size: 13px;
+    }
+
+
+    .partemeio {
+        background: linear-gradient( rgba(23, 11, 7, 0.88), rgba(23, 11, 7, 0.94) );
+        color: #d4af37;
+        padding: 40px 20px 20px;
+        margin-top: 20px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* RESPONSIVIDADE */
+
+    @@media (max-width: 700px) {
+
+        .barra-topo {
+            height: auto;
+            min-height: 100px;
+            padding: 10px 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .img-menu {
+            width: 70px;
+            height: 65px;
+        }
+
+        .menu-central {
+            gap: 18px;
+            margin: 0;
+        }
+
+        .item-menu {
+            font-size: 14px;
+        }
+
+        .login {
+            margin-left: 0;
+        }
+
+        .conteudo-principal {
+            padding-top: 160px;
+        }
+
+        .titulo-promocao {
+            font-size: 27px;
+        }
+
+        .subtitulo-promocao {
+            font-size: 16px;
+        }
+
+        .promocao-container {
+            padding: 20px 12px 30px;
+        }
+
+        .imagempromocao {
+            border-radius: 8px;
+        }
+
+        .pbc {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cpb {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .partebaixo {
+            padding: 30px 20px 20px;
+        }
+    }
+
+</style>
+

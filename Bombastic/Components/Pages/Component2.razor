@@ -1,0 +1,774 @@
+﻿@page "/cadastro"
+@using MySql.Data.MySqlClient
+@using System
+@using System.Collections.Generic
+@using System.Security.Cryptography
+
+<style>
+    .cadastro-page {
+        min-height: 100vh;
+        padding: 20px 0;
+        background: radial-gradient(circle at center, #4a2418 0%, #2b160f 45%, #170b07 100%);
+        color: #f5d76e;
+        font-family: Georgia, "Times New Roman", serif;
+        overflow-x: hidden;
+    }
+
+    .cadastrar {
+        text-align: center;
+        color: #d4af37;
+        font-size: 19px;
+        font-weight: bold;
+        margin-bottom: 18px;
+        text-shadow: 2px 2px 3px #000, 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    .logo-login {
+        display: block;
+        width: 300px;
+        max-width: 80%;
+        margin: 20px auto;
+        filter: drop-shadow(0 0 8px rgba(212,175,55,.6));
+    }
+
+    .titulo-login {
+        text-align: center;
+        color: #d4af37;
+        font-size: 38px;
+        margin: 20px 10px 35px;
+        text-shadow: 2px 2px 3px #000;
+    }
+
+    .campo-login {
+        width: 30%;
+        min-width: 280px;
+        margin: 0 auto 18px;
+    }
+
+        .campo-login label {
+            display: block;
+            margin-bottom: 7px;
+            color: #d4af37;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .campo-login input {
+            width: 100%;
+            padding: 13px 15px;
+            box-sizing: border-box;
+            background: #21100b;
+            color: #f5d76e;
+            border: 2px solid #6d3423;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+            .campo-login input:focus {
+                outline: none;
+                border-color: #d4af37;
+                box-shadow: 0 0 8px rgba(212,175,55,.5);
+            }
+
+            .campo-login input::placeholder {
+                color: #9c7666;
+            }
+
+    .botao-login {
+        display: block;
+        width: 30%;
+        min-width: 280px;
+        margin: 12px auto;
+        padding: 13px;
+        box-sizing: border-box;
+        border: 2px solid #d4af37;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #8b0000, #5e0000);
+        color: #ffd84d;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+        .botao-login:hover, .botao-tabela:hover {
+            background: #a50000;
+        }
+
+    .mensagem-login {
+        width: 80%;
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 12px;
+        box-sizing: border-box;
+        text-align: center;
+        color: #ffb0a0;
+        background: rgba(139,0,0,.25);
+        border: 1px solid #8b0000;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .tabela-wrapper {
+        width: 95%;
+        margin: 35px auto;
+        overflow-x: auto;
+    }
+
+    .tabela-clientes {
+        width: 100%;
+        border-collapse: collapse;
+        color: #f5d76e;
+        background: rgba(33,16,11,.8);
+    }
+
+        .tabela-clientes th {
+            padding: 12px;
+            background: #8b0000;
+            color: #ffd84d;
+            border: 1px solid #d4af37;
+        }
+
+        .tabela-clientes td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #6d3423;
+        }
+
+    .botao-tabela {
+        margin: 3px;
+        padding: 7px 12px;
+        border: 1px solid #d4af37;
+        border-radius: 5px;
+        background: #8b0000;
+        color: #ffd84d;
+        cursor: pointer;
+    }
+
+    .rodape {
+        margin-top: 35px;
+        padding: 15px;
+        text-align: center;
+        font-size: 12px;
+        color: #d4af37;
+    }
+
+    @@media (max-width: 768px) {
+        .logo-login {
+            width: 250px;
+        }
+
+        .titulo-login {
+            font-size: 30px;
+        }
+
+        .campo-login, .botao-login {
+            width: 85%;
+            min-width: 0;
+        }
+
+        .tabela-clientes {
+            font-size: 13px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .logo-login {
+            width: 200px;
+        }
+
+        .titulo-login {
+            font-size: 25px;
+        }
+
+        .campo-login, .botao-login {
+            width: 90%;
+        }
+    }
+</style>
+
+<div class="cadastro-page">
+
+    <img src="Image/bordar.png"
+         class="logo-login"
+         alt="Logo Borda a Parte" />
+
+    <h1 class="titulo-login">Cadastro Borda a Parte</h1>
+
+    <div class="campo-login">
+        <label>Nome</label>
+        <input type="text"
+               placeholder="Digite seu nome"
+               @bind="nome" />
+    </div>
+
+    <div class="campo-login">
+        <label>E-mail</label>
+        <input type="email"
+               placeholder="Digite seu e-mail"
+               @bind="email" />
+    </div>
+
+    @if (!modoEdicao)
+    {
+        <div class="campo-login">
+            <label>Senha</label>
+            <input type="password"
+                   placeholder="Crie uma senha"
+                   autocomplete="new-password"
+                   @bind="senha" />
+        </div>
+    }
+
+    <div class="campo-login">
+        <label>Telefone</label>
+        <input type="tel"
+               placeholder="Digite seu telefone"
+               @bind="telefone" />
+    </div>
+
+    <div class="campo-login">
+        <label>CEP</label>
+        <input type="text"
+               placeholder="00000-000"
+               @bind="cep" />
+    </div>
+
+    <div class="campo-login">
+        <label>Logradouro</label>
+        <input type="text"
+               placeholder="Rua, avenida..."
+               @bind="logradouro" />
+    </div>
+
+    <div class="campo-login">
+        <label>Número</label>
+        <input type="text"
+               placeholder="Número do imóvel"
+               @bind="numero" />
+    </div>
+
+    <div class="campo-login">
+        <label>Complemento (opcional)</label>
+        <input type="text"
+               placeholder="Apartamento, casa..."
+               @bind="complemento" />
+    </div>
+
+    <div class="campo-login">
+        <label>Bairro</label>
+        <input type="text"
+               placeholder="Digite o bairro"
+               @bind="bairro" />
+    </div>
+
+    <div class="campo-login">
+        <label>Cidade</label>
+        <input type="text"
+               placeholder="Digite a cidade"
+               @bind="cidade" />
+    </div>
+
+    <div class="campo-login">
+        <label>Estado (UF)</label>
+        <input type="text"
+               maxlength="2"
+               placeholder="SP"
+               @bind="estado" />
+    </div>
+
+    <button type="button"
+            class="botao-login"
+            @onclick="Cadastro">
+        @btnCadastrar
+    </button>
+
+
+    <div class="titulo-login">
+        <a class="cadastrar" href="/login">
+            logar
+        </a>
+    </div>
+
+    @if (modoEdicao)
+    {
+        <button type="button"
+                class="botao-login"
+                @onclick="Cancelar">
+            Cancelar edição
+        </button>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(mensagem))
+    {
+        <div class="mensagem-login" role="status">
+            @mensagem
+        </div>
+    }
+
+    @if (lista.Count > 0)
+    {
+        <div class="tabela-wrapper">
+            <table class="tabela-clientes">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Telefone</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var cliente in lista)
+                    {
+                        <tr @key="cliente.id">
+                            <td>@cliente.id</td>
+                            <td>@cliente.nome</td>
+                            <td>@cliente.email</td>
+                            <td>@cliente.telefone</td>
+                            <td>
+                                <button type="button"
+                                        class="botao-tabela"
+                                        @onclick="() => Editar(cliente.id)">
+                                    Editar
+                                </button>
+
+                                <button type="button"
+                                        class="botao-tabela"
+                                        @onclick="() => Excluir(cliente.id)">
+                                    Excluir
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <footer class="rodape">
+        © Napoleão Bordaparte - Todos os direitos reservados.
+    </footer>
+
+</div>
+
+@code {
+    private const string Conexao =
+        "Server=localhost;Database=pizzaria_borda_a_parte;User ID=root;Password=root;";
+
+    private int id;
+    private int idEndereco;
+
+    private string nome = "";
+    private string email = "";
+    private string telefone = "";
+    private string senha = "";
+
+    private string cep = "";
+    private string logradouro = "";
+    private string numero = "";
+    private string complemento = "";
+    private string bairro = "";
+    private string cidade = "";
+    private string estado = "";
+
+    private string mensagem = "";
+    private string btnCadastrar = "Cadastrar";
+    private bool modoEdicao = false;
+
+    private List<Cliente> lista = new();
+
+    protected override void OnInitialized()
+    {
+        ListarClientes();
+    }
+
+    private void Cadastro()
+    {
+        if (string.IsNullOrWhiteSpace(nome) ||
+            string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(telefone) ||
+            string.IsNullOrWhiteSpace(cep) ||
+            string.IsNullOrWhiteSpace(logradouro) ||
+            string.IsNullOrWhiteSpace(numero) ||
+            string.IsNullOrWhiteSpace(bairro) ||
+            string.IsNullOrWhiteSpace(cidade) ||
+            string.IsNullOrWhiteSpace(estado))
+        {
+            mensagem = "Preencha todos os campos obrigatórios.";
+            return;
+        }
+
+        if (!modoEdicao && string.IsNullOrWhiteSpace(senha))
+        {
+            mensagem = "Digite uma senha para cadastrar o cliente.";
+            return;
+        }
+
+        if (!modoEdicao && senha.Length < 8)
+        {
+            mensagem = "A senha deve ter pelo menos 8 caracteres.";
+            return;
+        }
+
+        if (estado.Trim().Length != 2)
+        {
+            mensagem = "Digite a sigla do estado com 2 letras.";
+            return;
+        }
+
+        if (modoEdicao)
+            AlterarNoBanco();
+        else
+            InserirNoBanco();
+    }
+
+    // Gera um hash seguro para não guardar a senha em texto puro.
+    private static string GerarHashSenha(string senha)
+    {
+        const int iteracoes = 600000;
+        byte[] sal = RandomNumberGenerator.GetBytes(16);
+
+        byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
+            senha,
+            sal,
+            iteracoes,
+            HashAlgorithmName.SHA256,
+            32);
+
+        return $"PBKDF2${iteracoes}${Convert.ToBase64String(sal)}${Convert.ToBase64String(hash)}";
+    }
+
+    private void InserirNoBanco()
+    {
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            conn.Open();
+
+            using var transacao = conn.BeginTransaction();
+
+            try
+            {
+                const string sqlEndereco = @"
+                    INSERT INTO endereco
+                    (cep, logradouro, numero, complemento,
+                     bairro, cidade, estado)
+                    VALUES
+                    (@cep, @logradouro, @numero, @complemento,
+                     @bairro, @cidade, @estado);";
+
+                using var cmdEndereco =
+                    new MySqlCommand(sqlEndereco, conn, transacao);
+
+                AdicionarEnderecoParametros(cmdEndereco);
+                cmdEndereco.ExecuteNonQuery();
+
+                long novoIdEndereco = cmdEndereco.LastInsertedId;
+
+                const string sqlCliente = @"
+                    INSERT INTO cliente
+                    (nome, email, telefone, senha, id_endereco)
+                    VALUES
+                    (@nome, @email, @telefone, @senha, @id_endereco);";
+
+                using var cmdCliente =
+                    new MySqlCommand(sqlCliente, conn, transacao);
+
+                cmdCliente.Parameters.AddWithValue("@nome", nome.Trim());
+                cmdCliente.Parameters.AddWithValue("@email", email.Trim());
+                cmdCliente.Parameters.AddWithValue("@telefone", telefone.Trim());
+                cmdCliente.Parameters.AddWithValue(
+                    "@senha", senha.Trim());
+
+                cmdCliente.Parameters.AddWithValue(
+                    "@id_endereco", novoIdEndereco);
+
+                cmdCliente.ExecuteNonQuery();
+
+                transacao.Commit();
+            }
+            catch
+            {
+                transacao.Rollback();
+                throw;
+            }
+
+            mensagem = "Cliente cadastrado com sucesso!";
+
+            LimparCampos();
+            ListarClientes();
+        }
+        catch (Exception ex)
+        {
+            mensagem = "Erro ao cadastrar cliente: " + ex.Message;
+        }
+    }
+
+    private void AlterarNoBanco()
+    {
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            conn.Open();
+
+            using var transacao = conn.BeginTransaction();
+
+            try
+            {
+                const string sqlEndereco = @"
+                    UPDATE endereco
+                    SET cep = @cep,
+                        logradouro = @logradouro,
+                        numero = @numero,
+                        complemento = @complemento,
+                        bairro = @bairro,
+                        cidade = @cidade,
+                        estado = @estado
+                    WHERE id_endereco = @id_endereco;";
+
+                using var cmdEndereco =
+                    new MySqlCommand(sqlEndereco, conn, transacao);
+
+                AdicionarEnderecoParametros(cmdEndereco);
+
+                cmdEndereco.Parameters.AddWithValue(
+                    "@id_endereco", idEndereco);
+
+                cmdEndereco.ExecuteNonQuery();
+
+                const string sqlCliente = @"
+                    UPDATE cliente
+                    SET nome = @nome,
+                        email = @email,
+                        telefone = @telefone
+                    WHERE id_cliente = @id_cliente
+                      AND id_endereco = @id_endereco;";
+
+                using var cmdCliente =
+                    new MySqlCommand(sqlCliente, conn, transacao);
+
+                cmdCliente.Parameters.AddWithValue("@nome", nome.Trim());
+                cmdCliente.Parameters.AddWithValue("@email", email.Trim());
+                cmdCliente.Parameters.AddWithValue("@telefone", telefone.Trim());
+                cmdCliente.Parameters.AddWithValue("@id_cliente", id);
+
+                cmdCliente.Parameters.AddWithValue(
+                    "@id_endereco", idEndereco);
+
+                cmdCliente.ExecuteNonQuery();
+
+                transacao.Commit();
+            }
+            catch
+            {
+                transacao.Rollback();
+                throw;
+            }
+
+            mensagem = "Cliente alterado com sucesso!";
+
+            Cancelar();
+            ListarClientes();
+        }
+        catch (Exception ex)
+        {
+            mensagem = "Erro ao alterar cliente: " + ex.Message;
+        }
+    }
+
+    private void ListarClientes()
+    {
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            conn.Open();
+
+            const string sql = @"
+                SELECT id_cliente, nome, email, telefone
+                FROM cliente
+                ORDER BY id_cliente DESC;";
+
+            using var cmd = new MySqlCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+
+            var novosClientes = new List<Cliente>();
+
+            while (reader.Read())
+            {
+                novosClientes.Add(new Cliente
+                {
+                    id = reader.GetInt32("id_cliente"),
+                    nome = reader.GetString("nome"),
+                    email = reader.IsDBNull(reader.GetOrdinal("email"))
+                        ? ""
+                        : reader.GetString("email"),
+                    telefone = reader.IsDBNull(reader.GetOrdinal("telefone"))
+                        ? ""
+                        : reader.GetString("telefone")
+                });
+            }
+
+            lista = novosClientes;
+        }
+        catch (Exception ex)
+        {
+            mensagem = "Erro ao listar clientes: " + ex.Message;
+        }
+    }
+
+    private void Editar(int idCliente)
+    {
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            conn.Open();
+
+            const string sql = @"
+                SELECT c.id_cliente, c.nome, c.email, c.telefone,
+                       e.id_endereco, e.cep, e.logradouro, e.numero,
+                       e.complemento, e.bairro, e.cidade, e.estado
+                FROM cliente c
+                INNER JOIN endereco e
+                    ON e.id_endereco = c.id_endereco
+                WHERE c.id_cliente = @id;";
+
+            using var cmd = new MySqlCommand(sql, conn);
+
+            cmd.Parameters.AddWithValue("@id", idCliente);
+
+            using var reader = cmd.ExecuteReader();
+
+            if (!reader.Read())
+            {
+                mensagem = "Cliente não encontrado.";
+                return;
+            }
+
+            id = reader.GetInt32("id_cliente");
+            idEndereco = reader.GetInt32("id_endereco");
+
+            nome = reader.GetString("nome");
+
+            email = reader.IsDBNull(reader.GetOrdinal("email"))
+                ? ""
+                : reader.GetString("email");
+
+            telefone = reader.IsDBNull(reader.GetOrdinal("telefone"))
+                ? ""
+                : reader.GetString("telefone");
+
+            cep = reader.GetString("cep");
+            logradouro = reader.GetString("logradouro");
+            numero = reader.GetString("numero");
+
+            complemento = reader.IsDBNull(reader.GetOrdinal("complemento"))
+                ? ""
+                : reader.GetString("complemento");
+
+            bairro = reader.GetString("bairro");
+            cidade = reader.GetString("cidade");
+            estado = reader.GetString("estado");
+
+            modoEdicao = true;
+            btnCadastrar = "Salvar alterações";
+            mensagem = "";
+        }
+        catch (Exception ex)
+        {
+            mensagem = "Erro ao carregar cliente: " + ex.Message;
+        }
+    }
+
+    private void Excluir(int idCliente)
+    {
+        try
+        {
+            using var conn = new MySqlConnection(Conexao);
+            conn.Open();
+
+            const string sql = @"
+                DELETE FROM cliente
+                WHERE id_cliente = @id;";
+
+            using var cmd = new MySqlCommand(sql, conn);
+
+            cmd.Parameters.AddWithValue("@id", idCliente);
+
+            int afetados = cmd.ExecuteNonQuery();
+
+            mensagem = afetados > 0
+                ? "Cliente excluído com sucesso!"
+                : "Cliente não encontrado.";
+
+            if (modoEdicao && id == idCliente)
+                Cancelar();
+
+            ListarClientes();
+        }
+        catch (Exception ex)
+        {
+            mensagem =
+                "Não foi possível excluir o cliente. " +
+                "Verifique se existem pedidos relacionados. Detalhes: " +
+                ex.Message;
+        }
+    }
+
+    private void AdicionarEnderecoParametros(MySqlCommand cmd)
+    {
+        cmd.Parameters.AddWithValue("@cep", cep.Trim());
+        cmd.Parameters.AddWithValue("@logradouro", logradouro.Trim());
+        cmd.Parameters.AddWithValue("@numero", numero.Trim());
+
+        cmd.Parameters.AddWithValue(
+            "@complemento",
+            string.IsNullOrWhiteSpace(complemento)
+                ? DBNull.Value
+                : complemento.Trim());
+
+        cmd.Parameters.AddWithValue("@bairro", bairro.Trim());
+        cmd.Parameters.AddWithValue("@cidade", cidade.Trim());
+
+        cmd.Parameters.AddWithValue(
+            "@estado", estado.Trim().ToUpperInvariant());
+    }
+
+    private void LimparCampos()
+    {
+        id = 0;
+        idEndereco = 0;
+
+        nome = "";
+        email = "";
+        telefone = "";
+        senha = "";
+
+        cep = "";
+        logradouro = "";
+        numero = "";
+        complemento = "";
+        bairro = "";
+        cidade = "";
+        estado = "";
+    }
+
+    private void Cancelar()
+    {
+        LimparCampos();
+
+        modoEdicao = false;
+        btnCadastrar = "Cadastrar";
+        mensagem = "";
+    }
+
+    public class Cliente
+    {
+        public int id { get; set; }
+        public string nome { get; set; } = "";
+        public string email { get; set; } = "";
+        public string telefone { get; set; } = "";
+    }
+}
